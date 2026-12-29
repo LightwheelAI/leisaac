@@ -52,6 +52,24 @@ SO101_FOLLOWER_CFG = ArticulationCfg(
     soft_joint_pos_limit_factor=1.0,
 )
 
+"""Optional SO101 Follower configuration with arm limits taken from the STS3215 servo ratings.
+
+Same as SO101_FOLLOWER_CFG except for the arm limits: about 2.9 N·m stall at 12 V and 4.7 rad/s no-load at 7.4 V.
+Use effort_limit_sim=1.9 for the 7.4 V servos. Not compared with a real arm yet.
+"""
+SO101_FOLLOWER_REAL_CFG = SO101_FOLLOWER_CFG.replace(
+    actuators={
+        "sts3215-gripper": SO101_FOLLOWER_CFG.actuators["sts3215-gripper"],
+        "sts3215-arm": ImplicitActuatorCfg(
+            joint_names_expr=["shoulder_pan", "shoulder_lift", "elbow_flex", "wrist_flex", "wrist_roll"],
+            effort_limit_sim=2.9,
+            velocity_limit_sim=4.7,
+            stiffness=17.8,
+            damping=0.60,
+        ),
+    },
+)
+
 # joint limit written in USD (degree)
 SO101_FOLLOWER_USD_JOINT_LIMLITS = {
     "shoulder_pan": (-110.0, 110.0),
